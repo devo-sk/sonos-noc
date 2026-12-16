@@ -52,6 +52,12 @@ Requires the Android SDK (compileSdk 35) and JDK 11+.
 
 `key.jks` in the project root is a development keystore (password `android`); it is git-ignored. Replace it for real distribution.
 
+## CI
+
+GitHub Actions (`.github/workflows/build.yml`) builds a signed **release** APK (with R8 minification) on every push to `main`, on pull requests, and on manual dispatch. Download it from the workflow run's **Artifacts** section: `SonosNoc-release` (the APK) and `SonosNoc-release-mapping` (the R8 `mapping.txt`, needed to deobfuscate crash traces).
+
+The build requires the `KEYSTORE_BASE64` repository secret (base64 of `key.jks`); optionally also `KEYSTORE_PASSWORD`, `KEY_ALIAS` and `KEY_PASSWORD`. Without the secret the job is skipped and no APK is produced.
+
 ## Install
 
 ```sh

@@ -134,6 +134,8 @@ There are no tests. Before reporting a task as done, run at least a build:
 
 Runtime behavior (discovery, switching, alarms) can only be verified on a real device on the same Wi-Fi as a Sonos speaker. Say so explicitly when reporting; do not claim runtime verification you did not do.
 
+CI (`.github/workflows/build.yml`) runs on pushes to `main`, pull requests and manual dispatch. The single `release-apk` job builds `assembleRelease` (R8 minification enabled) only when the `KEYSTORE_BASE64` repository secret is set; optional `KEYSTORE_PASSWORD`, `KEY_ALIAS` and `KEY_PASSWORD` secrets override the dev fallbacks in `app/build.gradle`. It uploads the release APK and the R8 `mapping.txt` (for deobfuscating crash traces). Without the secret the job is skipped and no APK is produced.
+
 ### Gotchas
 
 - All retry `PendingIntent`s share one slot per action (`which + ".retry"`, requestCode 0) and rely on `FLAG_UPDATE_CURRENT`. `Store.cancelRetries()` cancels both the `on` and `off` retry slots.

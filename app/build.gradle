@@ -15,16 +15,16 @@ android {
     signingConfigs {
         release {
             storeFile rootProject.file('key.jks')
-            storePassword 'android'
-            keyAlias 'app'
-            keyPassword 'android'
+            storePassword System.getenv('KEYSTORE_PASSWORD') ?: 'android'
+            keyAlias System.getenv('KEY_ALIAS') ?: 'app'
+            keyPassword System.getenv('KEY_PASSWORD') ?: 'android'
         }
     }
 
     buildTypes {
         release {
             signingConfig signingConfigs.release
-            minifyEnabled false
+            minifyEnabled true
         }
     }
 
