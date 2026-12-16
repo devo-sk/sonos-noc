@@ -10,9 +10,21 @@ permissions:
   contents: read
 
 jobs:
+  check-secret:
+    runs-on: ubuntu-latest
+    outputs:
+      has_keystore: ${{ steps.check.outputs.has_keystore }}
+    steps:
+      - id: check
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+        run: echo "has_keystore=${KEYSTORE_BASE64:+true}" >> "$GITHUB_OUTPUT"
+
   release-apk:
-    # Skipped until the KEYSTORE_BASE64 repository secret is set.
-    if: ${{ secrets.KEYSTORE_BASE64 != '' }}
+    # The secrets context is not available in job-level if, so a separate
+    # job decides and publishes the result as an output.
+    needs: check-secret
+    if: ${{ needs.check-secret.outputs.has_keystore == 'true' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
