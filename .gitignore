@@ -1,0 +1,14 @@
+.gradle/
+build/
+local.properties
+
+.idea/
+*.iml
+
+# Signing key – commit only if you really must
+key.jks
+
+.DS_Store
+captures/
+.externalNativeBuild/
+.cxx/

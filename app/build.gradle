@@ -1,0 +1,39 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'sk.devo.app.sonosnoc'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'sk.devo.app.sonosnoc'
+        minSdk 23
+        targetSdk 35
+        versionCode 4
+        versionName '2.2'
+    }
+
+    signingConfigs {
+        release {
+            storeFile rootProject.file('key.jks')
+            storePassword 'android'
+            keyAlias 'app'
+            keyPassword 'android'
+        }
+    }
+
+    buildTypes {
+        release {
+            signingConfig signingConfigs.release
+            minifyEnabled false
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_11
+        targetCompatibility JavaVersion.VERSION_11
+    }
+
+    lint {
+        checkReleaseBuilds false
+    }
+}
