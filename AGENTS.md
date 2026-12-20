@@ -1,4 +1,4 @@
-# AGENTS.md — Working Agreement for Sonos Night
+# AGENTS.md — Working Agreement for Sonos Noc
 
 Operating manual for anyone (human or AI agent) working on this project. Read it before making changes.
 
@@ -8,7 +8,7 @@ Operating manual for anyone (human or AI agent) working on this project. Read it
 
 | Item | State |
 |---|---|
-| App | **Sonos Night** (`sk.devo.app.sonosnoc`), versionName 2.2, versionCode 4 |
+| App | **Sonos Noc** (`sk.devo.app.sonosnoc`), version from git (see Versioning) |
 | Purpose | Toggle "Night Mode" on one Sonos speaker, manually or on a daily schedule |
 | Stack | Pure Java, Android framework only. No Kotlin, no AndroidX, no XML layouts, no third-party dependencies |
 | SDK | compileSdk/targetSdk 35, minSdk 23, Java 11 source/target, AGP 8.7.3, Gradle wrapper 9.6.0 |
@@ -134,7 +134,11 @@ There are no tests. Before reporting a task as done, run at least a build:
 
 Runtime behavior (discovery, switching, alarms) can only be verified on a real device on the same Wi-Fi as a Sonos speaker. Say so explicitly when reporting; do not claim runtime verification you did not do.
 
-CI (`.github/workflows/build.yml`) runs on pushes to `main`, pull requests and manual dispatch. A `check-secret` job publishes whether `KEYSTORE_BASE64` is set as an output (the secrets context is not available in job-level `if`); the `release-apk` job runs only when that output is true. It builds `assembleRelease` (R8 minification enabled); optional `KEYSTORE_PASSWORD`, `KEY_ALIAS` and `KEY_PASSWORD` secrets override the dev fallbacks in `app/build.gradle`. It uploads the release APK and the R8 `mapping.txt` (for deobfuscating crash traces). Without the secret the job is skipped and no APK is produced.
+CI (`.github/workflows/build.yml`) runs on pushes to `main`, tags `v*`, pull requests and manual dispatch. A `check-secret` job publishes whether `KEYSTORE_BASE64` is set as an output (the secrets context is not available in job-level `if`); the `release-apk` job runs only when that output is true. It builds `assembleRelease` (R8 minification enabled); optional `KEYSTORE_PASSWORD`, `KEY_ALIAS` and `KEY_PASSWORD` secrets override the dev fallbacks in `app/build.gradle`. It uploads the release APK and the R8 `mapping.txt` (for deobfuscating crash traces). Without the secret the job is skipped and no APK is produced. A `v*` tag additionally publishes a GitHub Release with the APK and mapping attached.
+
+### Versioning
+
+Git is the source of truth; nothing in `app/build.gradle` is edited by hand for a release. `versionName` comes from `git describe --tags --match 'v[0-9]*'` (tag `v2.3.0` gives `2.3.0`, untagged commits give `2.3.0-5-gabc123`). `versionCode` is `100 + git rev-list --count HEAD`; the base of 100 keeps codes above the already shipped 2.2 (code 4) and leaves headroom against a shorter history, but a rewrite that drops more than 100 commits would still lower it, so avoid force-pushing `main`. Without git or tags the build uses `0.0.0-dev`. The CI checkout needs `fetch-depth: 0` and `fetch-tags: true`, otherwise both values are wrong.
 
 ### Gotchas
 

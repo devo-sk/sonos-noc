@@ -1,4 +1,4 @@
-# Sonos Night
+# Sonos Noc
 
 A tiny Android app that toggles **Night Mode** on a Sonos speaker — manually with one switch, or automatically on a daily schedule (e.g. on at 22:00, off at 7:00).
 

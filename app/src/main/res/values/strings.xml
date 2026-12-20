@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Sonos Night</string>
+    <string name="app_name">Sonos Noc</string>
     <string name="night_mode">Night mode</string>
     <string name="no_speaker">No speaker</string>
     <string name="unavailable">Speaker is not available</string>
