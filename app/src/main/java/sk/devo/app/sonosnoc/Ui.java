@@ -13,6 +13,7 @@ import android.graphics.drawable.RippleDrawable;
 import android.os.Build;
 import android.view.Gravity;
 import android.view.View;
+import android.view.ViewGroup;
 import android.view.Window;
 import android.widget.CompoundButton;
 import android.widget.LinearLayout;
@@ -139,17 +140,21 @@ final class Ui {
 
     /** M3 dialog with title, content and text buttons. */
     Dialog dialog(String title, View content, final Runnable ok) {
+        return dialog(title, content, "OK", ok);
+    }
+
+    Dialog dialog(String title, View content, String okLabel, final Runnable ok) {
         final Dialog d = new Dialog(c);
         d.requestWindowFeature(Window.FEATURE_NO_TITLE);
         LinearLayout box = card(surfaceHigh);
-        add(box, label(title, 24, text, false), 0);
-        add(box, content, dp(20));
+        if (title != null) add(box, label(title, 24, text, false), 0);
+        add(box, content, title != null ? dp(20) : 0);
         LinearLayout buttons = row();
         buttons.setGravity(Gravity.END);
         buttons.addView(button(c.getString(R.string.cancel), 0, primary, 28, new Runnable() {
             public void run() { d.dismiss(); }
         }));
-        buttons.addView(button("OK", 0, primary, 28, new Runnable() {
+        buttons.addView(button(okLabel, 0, primary, 28, new Runnable() {
             public void run() {
                 d.dismiss();
                 ok.run();
@@ -158,6 +163,8 @@ final class Ui {
         add(box, buttons, dp(12));
         d.setContentView(box);
         d.getWindow().setBackgroundDrawable(new ColorDrawable(0));
+        int screen = c.getResources().getDisplayMetrics().widthPixels;
+        d.getWindow().setLayout(Math.min(dp(360), screen - dp(32)), ViewGroup.LayoutParams.WRAP_CONTENT);
         return d;
     }
 

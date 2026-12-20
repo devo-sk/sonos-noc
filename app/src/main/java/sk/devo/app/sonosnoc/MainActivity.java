@@ -2,6 +2,11 @@ package sk.devo.app.sonosnoc;
 
 import android.app.Activity;
 import android.app.Dialog;
+import android.content.ActivityNotFoundException;
+import android.content.Intent;
+import android.content.pm.PackageInfo;
+import android.content.pm.PackageManager;
+import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.text.InputFilter;
@@ -14,6 +19,7 @@ import java.io.IOException;
 import java.util.*;
 
 public class MainActivity extends Activity {
+    private static final String RELEASES_URL = "https://github.com/devo-sk/sonos-noc/releases";
     private final List<Sonos.Device> found = new ArrayList<>(); // UI thread only
     private Ui ui;
     private LinearLayout page;
@@ -68,9 +74,12 @@ public class MainActivity extends Activity {
 
     private void render() {
         page.removeAllViews();
+        LinearLayout head = ui.row();
         TextView title = ui.label(getString(R.string.app_name), 36, ui.text, false);
         title.setPadding(ui.dp(8), ui.dp(24), 0, ui.dp(8));
-        Ui.add(page, title, 0);
+        head.addView(title, new LinearLayout.LayoutParams(0, -2, 1));
+        head.addView(helpIcon());
+        Ui.add(page, head, 0);
         Ui.add(page, speakerCard(), ui.dp(8));
         Ui.add(page, scheduleCard(), ui.dp(12));
         Ui.add(page, devicesCard(), ui.dp(12));
@@ -78,6 +87,71 @@ public class MainActivity extends Activity {
                 13, ui.subtle, false);
         last.setPadding(ui.dp(12), 0, ui.dp(12), 0);
         Ui.add(page, last, ui.dp(16));
+    }
+
+    private String versionText() {
+        try {
+            PackageInfo info = getPackageManager().getPackageInfo(getPackageName(), 0);
+            return "v" + info.versionName + " (" + info.versionCode + ")";
+        } catch (PackageManager.NameNotFoundException e) {
+            return "?";
+        }
+    }
+
+    private View helpIcon() {
+        TextView icon = ui.label("?", 18, ui.subtle, true);
+        icon.setGravity(Gravity.CENTER);
+        icon.setContentDescription(getString(R.string.about));
+        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(ui.dp(40), ui.dp(40));
+        p.gravity = Gravity.CENTER_VERTICAL;
+        p.leftMargin = ui.dp(8);
+        icon.setLayoutParams(p);
+        ui.press(icon, ui.surfaceHigh, 20, new Runnable() {
+            public void run() { showAbout(); }
+        });
+        return icon;
+    }
+
+    private void showAbout() {
+        LinearLayout content = ui.column();
+        ImageView icon = new ImageView(this);
+        icon.setImageResource(R.drawable.icon);
+        LinearLayout.LayoutParams ip = new LinearLayout.LayoutParams(ui.dp(72), ui.dp(72));
+        ip.gravity = Gravity.CENTER_HORIZONTAL;
+        icon.setLayoutParams(ip);
+        Ui.add(content, icon, 0);
+        Ui.add(content, centered(getString(R.string.app_name), 22, ui.text, true), ui.dp(12));
+        Ui.add(content, centered(getString(R.string.app_info), 14, ui.text, false), ui.dp(16));
+        Ui.add(content, centered(getString(R.string.privacy), 13, ui.subtle, false), ui.dp(12));
+        LinearLayout row = ui.row();
+        row.setGravity(Gravity.CENTER);
+        row.addView(ui.label(getString(R.string.version), 13, ui.subtle, false));
+        TextView version = ui.label(versionText(), 13, ui.text, true);
+        version.setPadding(ui.dp(8), 0, 0, 0);
+        row.addView(version);
+        Ui.add(content, row, ui.dp(16));
+        Ui.add(content, centered(getString(R.string.license), 12, ui.subtle, false), ui.dp(8));
+        ui.dialog(null, content, getString(R.string.updates), new Runnable() {
+            public void run() { openReleases(); }
+        }).show();
+    }
+
+    private TextView centered(String s, float sp, int color, boolean medium) {
+        TextView t = ui.label(s, sp, color, medium);
+        t.setGravity(Gravity.CENTER);
+        return t;
+    }
+
+    private void openReleases() {
+        openUrl(RELEASES_URL);
+    }
+
+    private void openUrl(String url) {
+        try {
+            startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
+        } catch (ActivityNotFoundException e) {
+            toast(getString(R.string.no_browser));
+        }
     }
 
     private View speakerCard() {

@@ -39,4 +39,11 @@
     <string name="err_ip">reproduktor na adrese nenalezen</string>
     <string name="err_select">není vybrán reproduktor</string>
     <string name="err_http">Sonos vrátil chybu %1$s</string>
+    <string name="no_browser">žádný prohlížeč není dostupný</string>
+    <string name="about">O aplikaci</string>
+    <string name="app_info">Zapni nebo vypni noční režim na Sonos reproduktoru jedním ťuknutím. Nebo ho nech přepínat podle denního plánu, například od 22:00 do 7:00. Reproduktory bez nočního režimu jsou označeny.</string>
+    <string name="version">Verze</string>
+    <string name="updates">Aktualizace</string>
+    <string name="privacy">Žádný cloud, žádné účty, žádná analytika — vše běží lokálně ve tvé Wi-Fi.</string>
+    <string name="license">MIT License © 2026 devo.sk</string>
 </resources>
