@@ -58,7 +58,7 @@ Architecture in one paragraph: the app discovers Sonos players on the LAN with S
 - **`busy` guards single-flight.** Only one network operation may run at a time from the UI side. Note: the `AlarmReceiver` path does not share this flag.
 - **Identity over address.** A speaker is identified by its UDN, never by IP. Before every command, `Store.apply()` verifies the saved IP still answers with the saved UDN; on mismatch or failure it re-runs discovery and re-saves the new IP.
 - **Alarms are exact, with fallback.** `setExactAndAllowWhileIdle`, falling back to `setAndAllowWhileIdle` when the user revoked exact-alarm permission. Reschedule on `BOOT_COMPLETED`, `MY_PACKAGE_REPLACED`, `TIME_SET`, `TIMEZONE_CHANGED` (handled in the manifest + `AlarmReceiver`).
-- **Errors are codes, messages are local.** `Sonos` throws `IOException` with short codes (`net`, `not_sonos`, `ip`, `reply`, …); `Store.message()` maps them to localized strings. Add new codes to both places.
+- **Errors are codes, messages are local.** `Sonos` throws `IOException` with short codes (`net`, `not_sonos`, `reply`, `http:<code>`); `Store.apply()` adds `ip` and `select`. `Store.message()` maps them to localized strings. Add new codes to both places.
 - **User-visible strings go to `strings.xml`** (all three locale files), never inline.
 
 ---
@@ -134,7 +134,7 @@ There are no tests. Before reporting a task as done, run at least a build:
 
 Runtime behavior (discovery, switching, alarms) can only be verified on a real device on the same Wi-Fi as a Sonos speaker. Say so explicitly when reporting; do not claim runtime verification you did not do.
 
-CI (`.github/workflows/build.yml`) runs on pushes to `main`, pull requests and manual dispatch. The single `release-apk` job builds `assembleRelease` (R8 minification enabled) only when the `KEYSTORE_BASE64` repository secret is set; optional `KEYSTORE_PASSWORD`, `KEY_ALIAS` and `KEY_PASSWORD` secrets override the dev fallbacks in `app/build.gradle`. It uploads the release APK and the R8 `mapping.txt` (for deobfuscating crash traces). Without the secret the job is skipped and no APK is produced.
+CI (`.github/workflows/build.yml`) runs on pushes to `main`, pull requests and manual dispatch. A `check-secret` job publishes whether `KEYSTORE_BASE64` is set as an output (the secrets context is not available in job-level `if`); the `release-apk` job runs only when that output is true. It builds `assembleRelease` (R8 minification enabled); optional `KEYSTORE_PASSWORD`, `KEY_ALIAS` and `KEY_PASSWORD` secrets override the dev fallbacks in `app/build.gradle`. It uploads the release APK and the R8 `mapping.txt` (for deobfuscating crash traces). Without the secret the job is skipped and no APK is produced.
 
 ### Gotchas
 
